@@ -1,5 +1,10 @@
 # Versions
 
+## 1.1.1 (2026-12-23)
+
+- The preview moves smoothly, and the clicks land on the buttons.
+- What the AI is told has not changed.
+
 ## 1.1.0 (2026-12-23)
 
 - New: an icon and a moving preview.
