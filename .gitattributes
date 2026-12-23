@@ -1,0 +1,2 @@
+# The app compares a fingerprint of every file, so Git must not change line endings.
+* -text
