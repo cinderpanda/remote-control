@@ -1,6 +1,16 @@
 # Remote Control
 
+![The AI cursor fills in a shopping list after its plan was approved](preview.png)
+
 Lets the AI use the programs on your PC, the way you would: it opens them, clicks buttons, types text, scrolls, arranges windows and controls music and volume.
+
+An official skill for [Cinderpanda](https://github.com/cinderpanda/cinderpanda), a personal AI assistant for Windows.
+
+## Install
+
+In Cinderpanda, open Settings, Marketplace, Remote Control, and choose Install. Then switch it on. When a new version is verified, the same page offers it as an update.
+
+This repository holds what the AI is told about Remote Control. The part that moves the mouse and checks every step belongs to the app itself, because a skill can never contain a program. So this skill does nothing outside Cinderpanda.
 
 ## How it feels
 
@@ -31,4 +41,4 @@ Steps that are hard to take back ask you every time: buttons such as Delete, Sen
 - Some programs, mostly games, don't tell Windows what is in their window. There, only keys, typing and scrolling work.
 - Small models plan less well than large ones. Read the plan before you approve it.
 
-Free. Made by the Cinderpanda Team.
+Free. Made by the Cinderpanda Team. What changed in each version is in CHANGELOG.md.

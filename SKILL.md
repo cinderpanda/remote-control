@@ -5,7 +5,7 @@ category: System / Productivity
 description: Let the AI use programs on your PC for you: open them, click, type, arrange windows and control music. You approve its whole plan once and watch its cursor work
 connection: remote-control
 triggers: remote control, control my pc, control my computer, control the pc, use my pc, open the app, open the program, start the program, open calc, open the calc, open notepad, open the notepad, open paint, open spotify, open discord, in the window, volume up, volume down, turn up the volume, turn down the volume, mute the, next song, skip this song, pause the music, minimize, maximize, close the window, otwórz kalkulator, otwórz notatnik, otwórz program, steruj moim komputerem, ścisz, zgłośnij, öffne den rechner, öffne das programm, steuere meinen pc, abre la calculadora, ouvre la calculatrice, apri la calcolatrice, controla mi pc, contrôle mon pc
-version: 1.0.0
+version: 1.1.0
 author: Cinderpanda Team
 license: MIT
 ---

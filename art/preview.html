@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>Remote Control preview</title>
+<!-- The moving preview. at(seconds) draws one moment, 0 to 11.6. Each moment is saved as a picture and put together to preview.png. -->
+<style>
+*{box-sizing:border-box;margin:0}body{width:960px;height:480px;overflow:hidden;background:#1b1715;color:#f6f0ea;font:17px/1.35 "Segoe UI Variable Text","Segoe UI",sans-serif;position:relative}
+.slide{position:absolute;inset:0;display:none}.on{display:block}
+h1{position:absolute;left:84px;top:142px;font:700 88px/1 "Segoe UI Variable Display","Segoe UI";letter-spacing:-3px}.sub{position:absolute;left:90px;top:252px;font-size:26px;color:#cbbfb4}
+.card{position:absolute;background:#26211e;border:1px solid #433a34;border-radius:16px}.muted{color:#b3a79c}
+.plan{left:200px;top:56px;width:560px;padding:26px 30px}.plan h2{font-size:23px;margin-bottom:14px}.plan ol{list-style:none;padding:14px 18px;background:#14110f;border-radius:10px;font:16px/1.95 "Cascadia Mono",Consolas,monospace}.plan li b{color:#8d8178;font-weight:400;margin-right:12px}
+.btn{display:inline-block;padding:11px 22px;border-radius:10px;background:#f07a2b;color:#23130a;font-weight:650}.plan .btn{margin-top:20px}.btn.down{background:#ffa15c}
+.win{left:150px;top:78px;width:660px;height:352px;overflow:hidden;background:#f7f4f1;color:#2a2421;border-color:#5a4e46}.bar{height:40px;padding:9px 16px;background:#e8e2dc;font-size:15px;font-weight:600}.bar i{float:right;font-style:normal;letter-spacing:14px;color:#81756b}
+.win label{position:absolute;left:28px;font-size:15px;color:#6d6159}.in{position:absolute;left:28px;width:270px;height:42px;padding:9px 12px;background:#fff;border:2px solid #cfc6be;border-radius:8px}.in.hot{border-color:#e8601c}
+.box{position:absolute;left:28px;top:222px}.box s{display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:middle;border:2px solid #a3978d;border-radius:5px;text-decoration:none;color:#fff;text-align:center;font:700 15px/18px "Segoe UI"}.box s.y{background:#e8601c;border-color:#e8601c}
+.win .btn{position:absolute;left:28px;top:280px;background:#e8601c;color:#fff}.win .btn.down{background:#b84408}.list{position:absolute;left:336px;top:66px;width:296px;height:258px;padding:16px 18px;background:#fff;border:1px solid #ded6cf;border-radius:10px}.list h3{font-size:16px;margin-bottom:10px}.list p{padding:9px 12px;border-radius:8px;background:#fdeadd}
+.stop{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;padding:7px 8px 7px 18px;border-radius:99px;background:#26211e;border:1px solid #433a34;font-size:15px}.stop b{padding:4px 14px;border-radius:99px;background:#f6f0ea;color:#23130a}
+#ai,#me{position:absolute;left:0;top:0;display:none}#ai svg{width:46px;height:46px;display:block;filter:drop-shadow(0 2px 3px #0007)}#ai span{position:absolute;left:36px;top:36px;padding:4px 11px;border-radius:9px;background:#e8601c;color:#fff;font-weight:650;font-size:15px;white-space:nowrap}#me svg{width:34px;height:34px;display:block}
+canvas{position:absolute;inset:0}
+</style>
+<div class="slide" id="s1"><h1>Remote Control</h1><p class="sub">The AI uses your programs. You watch, and can stop it.</p></div>
+<div class="slide" id="s2"><div class="card plan"><h2>Add 3 lamps to the shopping list</h2><ol><li><b>1</b>Type into "Product": lamp</li><li><b>2</b>Set "Amount" to: 3</li><li><b>3</b>Click "Gift wrap"</li><li><b>4</b>Click "Add to list"</li></ol><span class="btn" id="ok">Approve this plan</span></div></div>
+<div class="slide" id="s3"><div class="stop">Qwen 3.5 9B is working <b>Stop</b></div><div class="card win"><div class="bar">Shopping list<i>–□×</i></div><label style="top:58px">Product</label><div class="in" id="p" style="top:80px"></div><label style="top:134px">Amount</label><div class="in" id="n" style="top:156px;width:110px">1</div><div class="box"><s id="g"></s>Gift wrap</div><span class="btn" id="add">Add to list</span><div class="list"><h3>Your list</h3><p id="row">3 × lamp, gift wrapped</p></div></div></div>
+<canvas width="960" height="480"></canvas>
+<div id="ai"><svg viewBox="0 0 24 24"><path d="M2 1.5 L2 19 L6.8 14.9 L9.9 22 L13.4 20.5 L10.3 13.6 L16.6 13.2 Z" fill="#e8601c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Qwen 3.5 9B</span></div>
+<div id="me"><svg viewBox="0 0 24 24"><path d="M2 1.5 L2 19 L6.8 14.9 L9.9 22 L13.4 20.5 L10.3 13.6 L16.6 13.2 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+<script>
+const $ = (i) => document.getElementById(i), c = document.querySelector('canvas').getContext('2d');
+const ease = (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+// [start, end, x, y]: the pointer is at x, y from "end" on, and moves there from the point before it.
+const AI1 = [[0, 0, 900, 440], [.3, 1.7, 738, 186]], ME = [[3, 3, 800, 440], [3.7, 4.8, 305, 372]];
+const AI3 = [[5.6, 5.6, 880, 440], [5.8, 6.5, 330, 184], [7.3, 7.8, 230, 258], [8.4, 8.9, 186, 316], [9.3, 9.8, 240, 380]];
+const CLICKS = [[1.75, 738, 186], [6.55, 330, 184], [7.85, 230, 258], [8.95, 186, 316], [9.85, 240, 380]];
+function where(path, t) { let p = path[0]; for (const q of path.slice(1)) { if (t >= q[1]) { p = q; continue; } if (t > q[0]) { const k = ease((t - q[0]) / (q[1] - q[0])), bend = Math.sin(k * Math.PI) * 34; return [p[2] + (q[2] - p[2]) * k, p[3] + (q[3] - p[3]) * k - bend]; } break; } return [p[2], p[3]]; }
+function at(t) {
+  const n = t < 3 ? 1 : t < 5.6 ? 2 : 3;
+  for (const i of [1, 2, 3]) $(`s${i}`).className = `slide${i === n ? ' on' : ''}`;
+  const path = n === 1 ? AI1 : n === 2 ? ME : AI3, [x, y] = where(path, t);
+  for (const [id, on] of [['ai', n !== 2], ['me', n === 2]]) { $(id).style.display = on ? 'block' : 'none'; $(id).style.transform = `translate(${Math.round(x) - (on ? 4 : 3)}px,${Math.round(y) - 3}px)`; }
+  c.clearRect(0, 0, 960, 480);
+  if (n !== 2) for (let i = 1; i <= 16; i++) { const [a, b] = where(path, Math.max(t - i * .035, path[0][1])); if (Math.hypot(a - x, b - y) > 7) { c.globalAlpha = .75 * (1 - i / 17); c.fillStyle = '#f58a3c'; c.beginPath(); c.arc(a, b, 5 - i * .2, 0, 7); c.fill(); } }
+  for (const [s, a, b] of CLICKS) { const k = (t - s) / .45; if (k >= 0 && k < 1) { c.globalAlpha = 1 - k; c.strokeStyle = '#e8601c'; c.lineWidth = 4; c.beginPath(); c.arc(a, b, 8 + 26 * k, 0, 7); c.stroke(); } }
+  c.globalAlpha = 1;
+  $('ok').className = `btn${t > 4.95 && t < 5.3 ? ' down' : ''}`;
+  $('p').textContent = 'lamp'.slice(0, Math.max(0, Math.floor((t - 6.7) / .12))); $('p').className = `in${t > 6.6 && t < 7.85 ? ' hot' : ''}`;
+  $('n').textContent = t > 8.1 ? '3' : '1'; $('n').className = `in${t > 7.9 && t < 9 ? ' hot' : ''}`;
+  $('g').className = t > 9 ? 'y' : ''; $('g').textContent = t > 9 ? '✓' : '';
+  $('add').className = `btn${t > 9.88 && t < 10.15 ? ' down' : ''}`; $('row').style.visibility = t > 10.1 ? 'visible' : 'hidden';
+}
+at(0);
+</script>
